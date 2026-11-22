@@ -1,0 +1,14 @@
+# בנייה ותלויות
+server/target/
+client/node_modules/
+client/dist/
+
+# סביבות פיתוח
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# סודות
+.env
+application-local.properties

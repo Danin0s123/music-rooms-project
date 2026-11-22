@@ -1,0 +1,4 @@
+# העתיקו את הקובץ הזה ל-application-local.properties ומלאו את הסיסמה של MySQL אצלכם.
+# הקובץ application-local.properties לא עולה ל-Git.
+spring.datasource.username=root
+spring.datasource.password=

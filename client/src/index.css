@@ -1,0 +1,47 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, "Segoe UI", sans-serif;
+  background: #f5f6f8;
+  color: #222;
+}
+.navbar {
+  display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+  background: #1f3864; color: #fff; padding: 12px 24px;
+}
+.navbar a { color: #dce4f2; text-decoration: none; }
+.navbar a.active { color: #fff; font-weight: bold; text-decoration: underline; }
+.navbar .brand { font-weight: bold; }
+.navbar .spacer { flex: 1; }
+.navbar .who { font-size: 14px; }
+.navbar .link-button { color: #fff; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.narrow { max-width: 420px; margin: 0 auto; }
+h1 { color: #1f3864; }
+.form { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.inline-form { flex-direction: row; flex-wrap: wrap; align-items: flex-end; }
+input, select { padding: 8px; border: 1px solid #bbb; border-radius: 4px; font-size: 15px; }
+button {
+  padding: 8px 14px; border: none; border-radius: 4px; cursor: pointer;
+  background: #2f5597; color: #fff; font-size: 15px;
+}
+button:disabled { opacity: 0.6; cursor: default; }
+button.danger { background: #b03a2e; }
+.link-button { background: none; color: #2f5597; padding: 2px 4px; text-decoration: underline; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.card { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 16px; }
+.card h3 { margin-top: 0; }
+.equipment-list { padding-inline-start: 18px; }
+.muted { color: #777; }
+.actions { display: flex; gap: 8px; margin-top: 8px; }
+.mini-form { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.mini-form input { width: 64px; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: right; }
+th { background: #eef2f8; }
+.alert { padding: 10px 14px; border-radius: 4px; margin: 12px 0; }
+.alert-error { background: #fde8e6; color: #8a1f14; }
+.alert-success { background: #e5f4e8; color: #1d5b2a; }
+.alert-info { background: #e8eef8; color: #1f3864; }
+.loading { padding: 12px 0; color: #555; }

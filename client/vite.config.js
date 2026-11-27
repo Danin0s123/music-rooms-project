@@ -5,7 +5,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    // בפיתוח: בקשות ל-/api עוברות לצד השרת על פורט 8080
+    open: true,
+    // בקשות ל-/api עוברות לצד השרת
     proxy: { '/api': 'http://localhost:8080' },
   },
 })

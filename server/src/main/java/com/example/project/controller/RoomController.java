@@ -23,26 +23,23 @@ public class RoomController {
         this.roomService = roomService;
     }
 
-    /** כל החדרים. ?acoustics=אולפן לסינון, ?all=true כולל חדרים מושבתים */
     @GetMapping
-    public ResponseEntity<List<RoomResponse>> getAll(@RequestParam(required = false) String acoustics,
-                                                     @RequestParam(defaultValue = "false") boolean all) {
-        return ResponseEntity.ok(roomService.getAll(acoustics, !all));
-    }
-
-    /** דרישה 1 + 5: חדרים פנויים לפי תאריך ושעה, עם סינון אופציונלי לפי ציוד ואקוסטיקה */
-    @GetMapping("/available")
-    public ResponseEntity<List<RoomResponse>> getAvailable(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime start,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime end,
-            @RequestParam(required = false) Integer equipmentId,
-            @RequestParam(required = false) String acoustics) {
-        return ResponseEntity.ok(roomService.getAvailable(start, end, equipmentId, acoustics));
+    public ResponseEntity<List<RoomResponse>> getAll(@RequestParam(required = false) String acoustics) {
+        return ResponseEntity.ok(roomService.getAll(acoustics));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<RoomResponse> getById(@PathVariable Integer id) {
         return ResponseEntity.ok(roomService.getById(id));
+    }
+
+    // GET /api/rooms/available?start=...&end=...&equipmentId=1
+    @GetMapping("/available")
+    public ResponseEntity<List<RoomResponse>> getAvailable(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime start,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime end,
+            @RequestParam(required = false) Integer equipmentId) {
+        return ResponseEntity.ok(roomService.getAvailable(start, end, equipmentId));
     }
 
     @PostMapping
@@ -61,16 +58,10 @@ public class RoomController {
         return ResponseEntity.noContent().build();
     }
 
-    /** הוספה או עדכון של ציוד בחדר (כמות ומצב: תקין / חסר / בתיקון) */
+    // עדכון ציוד בחדר (כמות ומצב)
     @PutMapping("/{roomId}/equipment/{equipmentId}")
     public ResponseEntity<RoomResponse> setEquipment(@PathVariable Integer roomId, @PathVariable Integer equipmentId,
                                                      @Valid @RequestBody RoomEquipmentRequest req) {
         return ResponseEntity.ok(roomService.setEquipment(roomId, equipmentId, req));
-    }
-
-    @DeleteMapping("/{roomId}/equipment/{equipmentId}")
-    public ResponseEntity<Void> removeEquipment(@PathVariable Integer roomId, @PathVariable Integer equipmentId) {
-        roomService.removeEquipment(roomId, equipmentId);
-        return ResponseEntity.noContent().build();
     }
 }

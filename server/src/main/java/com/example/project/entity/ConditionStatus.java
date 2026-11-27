@@ -1,6 +1,6 @@
 package com.example.project.entity;
 
-/** מצב הציוד בחדר: תקין, חסר או בתיקון (דרישת מערכת 5.2) */
+// תקין / חסר / בתיקון
 public enum ConditionStatus {
     WORKING,
     MISSING,

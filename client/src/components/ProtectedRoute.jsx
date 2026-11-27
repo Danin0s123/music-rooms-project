@@ -1,13 +1,10 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 
-// חוסם מסכים למשתמש לא מחובר או ללא הרשאה.
-// זו נוחות למשתמש בלבד: ההרשאות האמיתיות נאכפות בצד השרת.
+// חוסם מסכים למי שלא מחובר או בלי הרשאה (ההרשאות האמיתיות נבדקות בשרת)
 export default function ProtectedRoute({ roles, children }) {
   const { user } = useAuth()
-  const location = useLocation()
-
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />
-  if (roles && !roles.includes(user.role)) return <Navigate to="/forbidden" replace />
+  if (!user) return <Navigate to="/login" replace />
+  if (roles && !roles.includes(user.role)) return <Navigate to="/rooms" replace />
   return children
 }

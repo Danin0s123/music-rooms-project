@@ -6,8 +6,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "reservations",
-        indexes = @Index(name = "idx_reservation_room_time", columnList = "room_id, start_time, end_time"))
+@Table(name = "reservations")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -21,11 +20,11 @@ public class Reservation {
     private Integer id;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id")
     private User user;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "room_id", nullable = false)
+    @JoinColumn(name = "room_id")
     private Room room;
 
     @Column(name = "start_time", nullable = false, columnDefinition = "DATETIME")
@@ -35,6 +34,6 @@ public class Reservation {
     private LocalDateTime endTime;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
+    @Column(nullable = false)
     private ReservationStatus status;
 }

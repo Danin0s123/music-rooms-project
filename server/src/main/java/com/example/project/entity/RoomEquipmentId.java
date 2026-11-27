@@ -6,7 +6,7 @@ import lombok.*;
 
 import java.io.Serializable;
 
-/** מפתח ראשי מורכב של טבלת הקישור: (room_id, equipment_id) */
+// מפתח ראשי מורכב של טבלת הקישור: (room_id, equipment_id)
 @Embeddable
 @Getter
 @Setter

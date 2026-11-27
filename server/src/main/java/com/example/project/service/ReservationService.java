@@ -3,13 +3,8 @@ package com.example.project.service;
 import com.example.project.dto.ReservationRequest;
 import com.example.project.dto.ReservationResponse;
 import com.example.project.entity.*;
-import com.example.project.exception.BadRequestException;
-import com.example.project.exception.ConflictException;
-import com.example.project.exception.ForbiddenException;
-import com.example.project.exception.NotFoundException;
 import com.example.project.repository.ReservationRepository;
-import com.example.project.repository.RoomRepository;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,61 +12,48 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** כל הכללים העסקיים של הזמנות חדרים */
 @Service
 public class ReservationService {
 
-    private final ReservationRepository reservationRepository;
-    private final RoomRepository roomRepository;
-    private final UserService userService;
-    private final int maxHours;
-    private final int cancelDeadlineMinutes;
+    // מתוך התיקונים במסמך הדרישות
+    private static final int MAX_HOURS = 3;
+    private static final int CANCEL_DEADLINE_MINUTES = 60;
 
-    public ReservationService(ReservationRepository reservationRepository, RoomRepository roomRepository,
-                              UserService userService,
-                              @Value("${app.booking.max-hours:3}") int maxHours,
-                              @Value("${app.booking.cancel-deadline-minutes:60}") int cancelDeadlineMinutes) {
+    private final ReservationRepository reservationRepository;
+    private final RoomService roomService;
+    private final UserService userService;
+
+    public ReservationService(ReservationRepository reservationRepository, RoomService roomService,
+                              UserService userService) {
         this.reservationRepository = reservationRepository;
-        this.roomRepository = roomRepository;
+        this.roomService = roomService;
         this.userService = userService;
-        this.maxHours = maxHours;
-        this.cancelDeadlineMinutes = cancelDeadlineMinutes;
     }
 
-    /** דרישת משתמש 2: הזמנת חדר מראש ונעילתו */
+    // דרישה 2: הזמנת חדר
     @Transactional
     public ReservationResponse create(String email, ReservationRequest req) {
         LocalDateTime start = req.startTime();
         LocalDateTime end = req.endTime();
         if (!end.isAfter(start)) {
-            throw new BadRequestException("שעת הסיום חייבת להיות אחרי שעת ההתחלה");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "שעת הסיום חייבת להיות אחרי שעת ההתחלה");
         }
-        if (!start.isAfter(LocalDateTime.now())) {
-            throw new BadRequestException("אפשר להזמין רק לזמן עתידי");
+        if (start.isBefore(LocalDateTime.now())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "אפשר להזמין רק לזמן עתידי");
         }
-        if (Duration.between(start, end).toMinutes() > maxHours * 60L) {
-            throw new BadRequestException("משך הזמנה מקסימלי הוא " + maxHours + " שעות");
+        if (Duration.between(start, end).toMinutes() > MAX_HOURS * 60) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "משך הזמנה מקסימלי הוא " + MAX_HOURS + " שעות");
         }
-
-        // נעילת שורת החדר עד סוף הטרנזקציה: שתי הזמנות במקביל לאותו חדר ייבדקו אחת אחרי השנייה
-        Room room = roomRepository.findWithLockById(req.roomId())
-                .orElseThrow(() -> new NotFoundException("חדר " + req.roomId() + " לא נמצא"));
-        if (!Boolean.TRUE.equals(room.getActive())) {
-            throw new BadRequestException("החדר לא פעיל כרגע");
+        Room room = roomService.find(req.roomId());
+        if (!room.getActive()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "החדר לא פעיל");
         }
-        User user = userService.findEntityByEmail(email);
-
         if (reservationRepository.existsByRoomIdAndStatusAndStartTimeLessThanAndEndTimeGreaterThan(
                 room.getId(), ReservationStatus.ACTIVE, end, start)) {
-            throw new ConflictException("החדר כבר תפוס בזמן הזה");
+            throw new ApiException(HttpStatus.CONFLICT, "החדר כבר תפוס בזמן הזה");
         }
-        if (reservationRepository.existsByUserIdAndStatusAndStartTimeLessThanAndEndTimeGreaterThan(
-                user.getId(), ReservationStatus.ACTIVE, end, start)) {
-            throw new ConflictException("כבר יש לך הזמנה אחרת שחופפת לזמן הזה");
-        }
-
         Reservation r = Reservation.builder()
-                .user(user)
+                .user(userService.findByEmail(email))
                 .room(room)
                 .startTime(start)
                 .endTime(end)
@@ -80,60 +62,31 @@ public class ReservationService {
         return ReservationResponse.from(reservationRepository.save(r));
     }
 
-    /** דרישת משתמש 4: ההזמנות של המשתמש המחובר */
+    // דרישה 4: ההזמנות שלי
     @Transactional(readOnly = true)
     public List<ReservationResponse> getMine(String email) {
-        return reservationRepository.findByUserEmailIgnoreCaseOrderByStartTimeDesc(email).stream()
+        return reservationRepository.findByUserEmailOrderByStartTimeDesc(email).stream()
                 .map(ReservationResponse::from).toList();
     }
 
-    /** מנהל מערכת: כל ההזמנות, או ההזמנות של חדר מסוים */
-    @Transactional(readOnly = true)
-    public List<ReservationResponse> getAll(Integer roomId) {
-        List<Reservation> list = roomId == null
-                ? reservationRepository.findAllByOrderByStartTimeDesc()
-                : reservationRepository.findByRoomIdOrderByStartTimeDesc(roomId);
-        return list.stream().map(ReservationResponse::from).toList();
-    }
-
-    @Transactional(readOnly = true)
-    public ReservationResponse getById(String email, Integer id) {
-        Reservation r = findEntity(id);
-        checkOwnerOrAdmin(email, r);
-        return ReservationResponse.from(r);
-    }
-
-    /**
-     * דרישת משתמש 3: ביטול הזמנה ושחרור החדר.
-     * רק בעל ההזמנה או מנהל מערכת. משתמש רגיל יכול לבטל עד X דקות לפני תחילת ההזמנה.
-     * ההזמנה לא נמחקת אלא מסומנת CANCELLED, כדי לשמור היסטוריה.
-     */
+    // דרישה 3: ביטול הזמנה. רק בעל ההזמנה (או מנהל), ועד שעה לפני ההתחלה
     @Transactional
     public ReservationResponse cancel(String email, Integer id) {
-        Reservation r = findEntity(id);
-        boolean admin = checkOwnerOrAdmin(email, r);
-        if (r.getStatus() == ReservationStatus.CANCELLED) {
-            throw new ConflictException("ההזמנה כבר בוטלה");
-        }
-        if (!admin && LocalDateTime.now().isAfter(r.getStartTime().minusMinutes(cancelDeadlineMinutes))) {
-            throw new BadRequestException("אפשר לבטל עד " + cancelDeadlineMinutes + " דקות לפני תחילת ההזמנה");
-        }
-        r.setStatus(ReservationStatus.CANCELLED);
-        return ReservationResponse.from(r);
-    }
-
-    /** מחזיר true אם המשתמש הוא מנהל. זורק 403 אם הוא לא בעל ההזמנה ולא מנהל */
-    private boolean checkOwnerOrAdmin(String email, Reservation r) {
-        User user = userService.findEntityByEmail(email);
+        Reservation r = reservationRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ההזמנה לא נמצאה"));
+        User user = userService.findByEmail(email);
         boolean admin = user.getRole() == Role.ADMIN;
         if (!admin && !r.getUser().getId().equals(user.getId())) {
-            throw new ForbiddenException("אפשר לצפות ולבטל רק הזמנות שלך");
+            throw new ApiException(HttpStatus.FORBIDDEN, "אפשר לבטל רק הזמנות שלך");
         }
-        return admin;
-    }
-
-    private Reservation findEntity(Integer id) {
-        return reservationRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("הזמנה " + id + " לא נמצאה"));
+        if (r.getStatus() == ReservationStatus.CANCELLED) {
+            throw new ApiException(HttpStatus.CONFLICT, "ההזמנה כבר בוטלה");
+        }
+        if (!admin && LocalDateTime.now().isAfter(r.getStartTime().minusMinutes(CANCEL_DEADLINE_MINUTES))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "אפשר לבטל עד " + CANCEL_DEADLINE_MINUTES + " דקות לפני תחילת ההזמנה");
+        }
+        r.setStatus(ReservationStatus.CANCELLED); // לא מוחקים, כדי לשמור היסטוריה
+        return ReservationResponse.from(r);
     }
 }

@@ -4,32 +4,23 @@ import * as api from '../api/api.js'
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
-  const [auth, setAuth] = useState(() => api.loadStoredAuth())
+  const [user, setUser] = useState(() => JSON.parse(sessionStorage.getItem('user')))
 
   async function login(email, password) {
-    const user = await api.login(email, password)
-    const next = { user, token: api.makeBasicToken(email, password) }
-    api.storeAuth(next)
-    setAuth(next)
-    return user
+    const u = await api.login(email, password)
+    sessionStorage.setItem('token', api.makeToken(email, password))
+    sessionStorage.setItem('user', JSON.stringify(u))
+    setUser(u)
+    return u
   }
 
   function logout() {
-    api.storeAuth(null)
-    setAuth(null)
+    sessionStorage.clear()
+    setUser(null)
   }
 
-  const value = {
-    user: auth?.user ?? null,
-    isLoggedIn: !!auth?.user,
-    hasRole: (...roles) => !!auth?.user && roles.includes(auth.user.role),
-    login,
-    logout,
-  }
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-export function useAuth() {
-  return useContext(AuthContext)
-}
+export const useAuth = () => useContext(AuthContext)

@@ -1,8 +1,8 @@
-package com.example.project.exception;
+package com.example.project.service;
 
 import org.springframework.http.HttpStatus;
 
-/** חריגה עסקית עם קוד מצב. הטיפול בה מרוכז ב-GlobalExceptionHandler */
+// שגיאה עסקית עם קוד מצב (404, 400, 409, 403). מטופלת ב-GlobalExceptionHandler
 public class ApiException extends RuntimeException {
 
     private final HttpStatus status;

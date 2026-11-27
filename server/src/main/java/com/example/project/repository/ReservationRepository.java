@@ -9,23 +9,12 @@ import java.util.List;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Integer> {
 
-    List<Reservation> findByUserEmailIgnoreCaseOrderByStartTimeDesc(String email);
+    List<Reservation> findByUserEmailOrderByStartTimeDesc(String email);
 
-    List<Reservation> findByRoomIdOrderByStartTimeDesc(Integer roomId);
-
-    List<Reservation> findAllByOrderByStartTimeDesc();
-
-    /**
-     * חפיפה בין [start, end) לבין הזמנה קיימת: הזמנה קיימת מתחילה לפני הסוף החדש
-     * ומסתיימת אחרי ההתחלה החדשה.
-     */
+    // חפיפה: הזמנה קיימת מתחילה לפני הסוף החדש ונגמרת אחרי ההתחלה החדשה
     boolean existsByRoomIdAndStatusAndStartTimeLessThanAndEndTimeGreaterThan(
             Integer roomId, ReservationStatus status, LocalDateTime end, LocalDateTime start);
 
-    boolean existsByUserIdAndStatusAndStartTimeLessThanAndEndTimeGreaterThan(
-            Integer userId, ReservationStatus status, LocalDateTime end, LocalDateTime start);
-
-    /** כל ההזמנות הפעילות שחופפות לטווח, לחישוב חדרים פנויים */
     List<Reservation> findByStatusAndStartTimeLessThanAndEndTimeGreaterThan(
             ReservationStatus status, LocalDateTime end, LocalDateTime start);
 

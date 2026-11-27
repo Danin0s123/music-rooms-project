@@ -5,11 +5,6 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 public record RoomEquipmentRequest(
-        @NotNull(message = "כמות היא שדה חובה")
-        @Min(value = 1, message = "כמות מינימלית היא 1")
-        Integer quantity,
-
-        @NotNull(message = "מצב הציוד הוא שדה חובה")
-        ConditionStatus conditionStatus
-) {
+        @NotNull @Min(value = 1, message = "כמות של 1 לפחות") Integer quantity,
+        @NotNull(message = "יש לבחור מצב") ConditionStatus conditionStatus) {
 }

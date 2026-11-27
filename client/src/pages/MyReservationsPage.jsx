@@ -1,43 +1,35 @@
 import { useEffect, useState } from 'react'
 import * as api from '../api/api.js'
-import { ErrorMessage, Loading, SuccessMessage } from '../components/Message.jsx'
-import { STATUS_LABELS, formatDateTime } from '../labels.js'
 
+// דרישות 3, 4: ההזמנות שלי וביטול
 export default function MyReservationsPage() {
   const [reservations, setReservations] = useState(null)
   const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
 
-  async function load() {
-    try {
-      setReservations(await api.getMyReservations())
-    } catch (err) {
-      setError(api.errorMessage(err))
-    }
+  function load() {
+    api.getMyReservations().then(setReservations).catch((err) => setError(api.errorMessage(err)))
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(load, [])
 
-  async function cancel(r) {
-    if (!window.confirm(`לבטל את ההזמנה של ${r.roomName}?`)) return
+  async function cancel(id) {
     setError('')
-    setSuccess('')
     try {
-      await api.cancelReservation(r.id)
-      setSuccess('ההזמנה בוטלה והחדר שוחרר לאחרים.')
+      await api.cancelReservation(id)
       load()
     } catch (err) {
       setError(api.errorMessage(err))
     }
   }
 
+  const show = (t) => t.replace('T', ' ').slice(0, 16)
+
   return (
     <div>
       <h1>ההזמנות שלי</h1>
-      <ErrorMessage text={error} />
-      <SuccessMessage text={success} />
-      {reservations === null && !error && <Loading />}
-      {reservations?.length === 0 && <p>עדיין אין לך הזמנות.</p>}
+      {error && <p className="error">{error}</p>}
+      {!reservations && !error && <p>טוען...</p>}
+      {reservations?.length === 0 && <p>אין הזמנות</p>}
       {reservations?.length > 0 && (
         <table>
           <thead>
@@ -45,16 +37,12 @@ export default function MyReservationsPage() {
           </thead>
           <tbody>
             {reservations.map((r) => (
-              <tr key={r.id} className={r.status === 'CANCELLED' ? 'muted' : ''}>
+              <tr key={r.id}>
                 <td>{r.roomName}</td>
-                <td>{formatDateTime(r.startTime)}</td>
-                <td>{formatDateTime(r.endTime)}</td>
-                <td>{STATUS_LABELS[r.status]}</td>
-                <td>
-                  {r.status === 'ACTIVE' && new Date(r.startTime) > new Date() && (
-                    <button className="danger" onClick={() => cancel(r)}>ביטול</button>
-                  )}
-                </td>
+                <td>{show(r.startTime)}</td>
+                <td>{show(r.endTime)}</td>
+                <td>{r.status === 'ACTIVE' ? 'פעילה' : 'בוטלה'}</td>
+                <td>{r.status === 'ACTIVE' && <button onClick={() => cancel(r.id)}>ביטול</button>}</td>
               </tr>
             ))}
           </tbody>

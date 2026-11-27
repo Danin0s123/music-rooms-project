@@ -3,12 +3,10 @@ package com.example.project.service;
 import com.example.project.dto.EquipmentRequest;
 import com.example.project.dto.EquipmentResponse;
 import com.example.project.entity.Equipment;
-import com.example.project.exception.ConflictException;
-import com.example.project.exception.NotFoundException;
 import com.example.project.repository.EquipmentRepository;
 import com.example.project.repository.RoomEquipmentRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -23,52 +21,41 @@ public class EquipmentService {
         this.roomEquipmentRepository = roomEquipmentRepository;
     }
 
-    @Transactional(readOnly = true)
     public List<EquipmentResponse> getAll(String name) {
-        List<Equipment> list = (name == null || name.isBlank())
-                ? equipmentRepository.findAll()
-                : equipmentRepository.findByEquipmentNameContainingIgnoreCaseOrderByEquipmentNameAsc(name.trim());
+        List<Equipment> list = (name == null) ? equipmentRepository.findAll()
+                : equipmentRepository.findByEquipmentNameContaining(name);
         return list.stream().map(EquipmentResponse::from).toList();
     }
 
-    @Transactional(readOnly = true)
     public EquipmentResponse getById(Integer id) {
-        return EquipmentResponse.from(findEntity(id));
+        return EquipmentResponse.from(find(id));
     }
 
-    @Transactional
     public EquipmentResponse create(EquipmentRequest req) {
-        String name = req.equipmentName().trim();
-        if (equipmentRepository.existsByEquipmentNameIgnoreCase(name)) {
-            throw new ConflictException("כבר קיים ציוד בשם הזה");
+        if (equipmentRepository.existsByEquipmentName(req.equipmentName())) {
+            throw new ApiException(HttpStatus.CONFLICT, "כבר קיים ציוד בשם הזה");
         }
-        Equipment e = Equipment.builder().equipmentName(name).quantity(req.quantity()).build();
+        Equipment e = Equipment.builder().equipmentName(req.equipmentName()).quantity(req.quantity()).build();
         return EquipmentResponse.from(equipmentRepository.save(e));
     }
 
-    @Transactional
     public EquipmentResponse update(Integer id, EquipmentRequest req) {
-        Equipment e = findEntity(id);
-        String name = req.equipmentName().trim();
-        if (equipmentRepository.existsByEquipmentNameIgnoreCaseAndIdNot(name, id)) {
-            throw new ConflictException("כבר קיים ציוד בשם הזה");
-        }
-        e.setEquipmentName(name);
+        Equipment e = find(id);
+        e.setEquipmentName(req.equipmentName());
         e.setQuantity(req.quantity());
-        return EquipmentResponse.from(e);
+        return EquipmentResponse.from(equipmentRepository.save(e));
     }
 
-    /** ציוד שמשויך לחדר לא נמחק, כדי לא לאבד מידע על החדרים. קודם מסירים אותו מהחדרים */
-    @Transactional
     public void delete(Integer id) {
-        Equipment e = findEntity(id);
+        find(id);
         if (roomEquipmentRepository.existsByEquipmentId(id)) {
-            throw new ConflictException("הציוד משויך לחדרים. יש להסיר אותו מהחדרים לפני המחיקה");
+            throw new ApiException(HttpStatus.CONFLICT, "הציוד משויך לחדרים ולכן אי אפשר למחוק אותו");
         }
-        equipmentRepository.delete(e);
+        equipmentRepository.deleteById(id);
     }
 
-    Equipment findEntity(Integer id) {
-        return equipmentRepository.findById(id).orElseThrow(() -> new NotFoundException("ציוד " + id + " לא נמצא"));
+    Equipment find(Integer id) {
+        return equipmentRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "הציוד לא נמצא"));
     }
 }

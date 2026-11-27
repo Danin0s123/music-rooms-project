@@ -7,20 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record RegisterRequest(
-        @NotBlank(message = "שם מלא הוא שדה חובה")
-        @Size(max = 100, message = "שם מלא עד 100 תווים")
-        String fullName,
-
-        @NotBlank(message = "אימייל הוא שדה חובה")
-        @Email(message = "כתובת אימייל לא תקינה")
-        @Size(max = 150, message = "אימייל עד 150 תווים")
-        String email,
-
-        @NotBlank(message = "סיסמה היא שדה חובה")
-        @Size(min = 6, max = 72, message = "סיסמה באורך 6 עד 72 תווים")
-        String password,
-
-        @NotNull(message = "יש לבחור סוג משתמש")
-        Role role
-) {
+        @NotBlank(message = "יש למלא שם מלא") String fullName,
+        @NotBlank(message = "יש למלא אימייל") @Email(message = "אימייל לא תקין") String email,
+        @NotBlank(message = "יש למלא סיסמה") @Size(min = 6, message = "סיסמה של 6 תווים לפחות") String password,
+        @NotNull(message = "יש לבחור סוג משתמש") Role role) {
 }

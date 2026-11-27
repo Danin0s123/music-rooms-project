@@ -19,18 +19,14 @@ public class AuthController {
         this.userService = userService;
     }
 
-    /** הרשמה: 201 / 400 / 409 */
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.register(req));
     }
 
-    /**
-     * התחברות ב-HTTP Basic: אם האימייל והסיסמה בכותרת Authorization נכונים,
-     * מחזירים את פרטי המשתמש והתפקיד שלו (200). אחרת 401.
-     */
+    // התחברות ב-HTTP Basic: אם הפרטים נכונים מחזירים את המשתמש והתפקיד שלו, אחרת 401
     @PostMapping("/login")
-    public ResponseEntity<UserResponse> login(Authentication authentication) {
-        return ResponseEntity.ok(userService.getByEmail(authentication.getName()));
+    public ResponseEntity<UserResponse> login(Authentication auth) {
+        return ResponseEntity.ok(UserResponse.from(userService.findByEmail(auth.getName())));
     }
 }

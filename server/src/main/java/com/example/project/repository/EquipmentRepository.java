@@ -7,9 +7,7 @@ import java.util.List;
 
 public interface EquipmentRepository extends JpaRepository<Equipment, Integer> {
 
-    List<Equipment> findByEquipmentNameContainingIgnoreCaseOrderByEquipmentNameAsc(String name);
+    List<Equipment> findByEquipmentNameContaining(String name);
 
-    boolean existsByEquipmentNameIgnoreCase(String equipmentName);
-
-    boolean existsByEquipmentNameIgnoreCaseAndIdNot(String equipmentName, Integer id);
+    boolean existsByEquipmentName(String equipmentName);
 }

@@ -4,14 +4,11 @@ import com.example.project.dto.RegisterRequest;
 import com.example.project.dto.UserResponse;
 import com.example.project.entity.Role;
 import com.example.project.entity.User;
-import com.example.project.exception.BadRequestException;
-import com.example.project.exception.ConflictException;
-import com.example.project.exception.NotFoundException;
 import com.example.project.repository.ReservationRepository;
 import com.example.project.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -29,64 +26,42 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    /** הרשמה פתוחה לסטודנטים ולמורים בלבד. מנהל מערכת נוצר על ידי מנהל קיים */
-    @Transactional
     public UserResponse register(RegisterRequest req) {
         if (req.role() == Role.ADMIN) {
-            throw new BadRequestException("אי אפשר להירשם כמנהל מערכת");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "אי אפשר להירשם כמנהל מערכת");
         }
         String email = req.email().trim().toLowerCase();
-        if (userRepository.existsByEmailIgnoreCase(email)) {
-            throw new ConflictException("כבר קיים משתמש עם האימייל הזה");
+        if (userRepository.existsByEmail(email)) {
+            throw new ApiException(HttpStatus.CONFLICT, "כבר קיים משתמש עם האימייל הזה");
         }
         User user = User.builder()
-                .fullName(req.fullName().trim())
+                .fullName(req.fullName())
                 .email(email)
-                .passwordHash(passwordEncoder.encode(req.password()))
+                .passwordHash(passwordEncoder.encode(req.password())) // הסיסמה נשמרת מוצפנת בלבד
                 .role(req.role())
                 .build();
         return UserResponse.from(userRepository.save(user));
     }
 
-    @Transactional(readOnly = true)
-    public UserResponse getByEmail(String email) {
-        return UserResponse.from(findEntityByEmail(email));
+    public User findByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "המשתמש לא נמצא"));
     }
 
-    @Transactional(readOnly = true)
-    public User findEntityByEmail(String email) {
-        return userRepository.findByEmailIgnoreCase(email)
-                .orElseThrow(() -> new NotFoundException("המשתמש לא נמצא"));
+    public List<UserResponse> getAll() {
+        return userRepository.findAll().stream().map(UserResponse::from).toList();
     }
 
-    @Transactional(readOnly = true)
-    public List<UserResponse> getAll(Role role) {
-        List<User> users = role == null ? userRepository.findAll() : userRepository.findByRoleOrderByFullNameAsc(role);
-        return users.stream().map(UserResponse::from).toList();
-    }
-
-    @Transactional(readOnly = true)
     public UserResponse getById(Integer id) {
-        return UserResponse.from(findEntity(id));
+        return UserResponse.from(userRepository.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "המשתמש לא נמצא")));
     }
 
-    @Transactional
-    public UserResponse changeRole(Integer id, Role role) {
-        User user = findEntity(id);
-        user.setRole(role);
-        return UserResponse.from(user);
-    }
-
-    @Transactional
     public void delete(Integer id) {
-        User user = findEntity(id);
+        getById(id);
         if (reservationRepository.existsByUserId(id)) {
-            throw new ConflictException("למשתמש יש הזמנות במערכת ולכן אי אפשר למחוק אותו");
+            throw new ApiException(HttpStatus.CONFLICT, "למשתמש יש הזמנות ולכן אי אפשר למחוק אותו");
         }
-        userRepository.delete(user);
-    }
-
-    private User findEntity(Integer id) {
-        return userRepository.findById(id).orElseThrow(() -> new NotFoundException("משתמש " + id + " לא נמצא"));
+        userRepository.deleteById(id);
     }
 }

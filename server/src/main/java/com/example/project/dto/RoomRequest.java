@@ -1,20 +1,12 @@
 package com.example.project.dto;
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public record RoomRequest(
-        @NotBlank(message = "שם החדר הוא שדה חובה")
-        @Size(max = 100, message = "שם החדר עד 100 תווים")
-        String roomName,
-
-        @NotNull(message = "קיבולת היא שדה חובה")
-        @Min(value = 1, message = "קיבולת מינימלית היא 1")
-        @Max(value = 200, message = "קיבולת מקסימלית היא 200")
-        Integer capacity,
-
-        @Size(max = 100, message = "אקוסטיקה עד 100 תווים")
+        @NotBlank(message = "יש למלא שם חדר") String roomName,
+        @NotNull @Min(value = 1, message = "קיבולת של 1 לפחות") Integer capacity,
         String acoustics,
-
-        Boolean active
-) {
+        Boolean active) {
 }

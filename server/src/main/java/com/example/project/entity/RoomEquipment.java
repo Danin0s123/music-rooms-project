@@ -3,10 +3,7 @@ package com.example.project.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
-/**
- * טבלת קישור מפורשת לקשר רבים-לרבים בין rooms ל-equipment.
- * היא ישות בפני עצמה (ולא @ManyToMany פשוט) כי יש לה עמודות משלה: כמות ומצב הציוד בחדר.
- */
+// טבלת קישור לקשר רבים-לרבים בין חדרים לציוד, עם כמות ומצב הציוד בחדר
 @Entity
 @Table(name = "room_equipment")
 @Getter
@@ -20,17 +17,17 @@ public class RoomEquipment {
     @Builder.Default
     private RoomEquipmentId id = new RoomEquipmentId();
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("roomId")
     @JoinColumn(name = "room_id")
     private Room room;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("equipmentId")
     @JoinColumn(name = "equipment_id")
     private Equipment equipment;
 
-    @Column(name = "quantity", nullable = false)
+    @Column(nullable = false)
     private Integer quantity;
 
     @Enumerated(EnumType.STRING)

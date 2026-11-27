@@ -2,6 +2,10 @@
 
 ![ERD](erd.png)
 
+## הטבלאות שנוצרו בבסיס הנתונים
+
+![הטבלאות ב-project_db](db-tables.png)
+
 ## קשרים
 - **users – reservations:** אחד-לרבים. למשתמש יש הרבה הזמנות.
 - **rooms – reservations:** אחד-לרבים. לחדר יש הרבה הזמנות.

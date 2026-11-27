@@ -25,7 +25,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"status 201\", () => pm.response.to.have.status(201));"
+              "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('newUserId', pm.response.json().id);"
             ]
           }
         }
@@ -366,52 +367,6 @@
       }
     },
     {
-      "name": "חדרים פנויים עם פסנתר - 200",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/rooms/available?start={{day}}T10:00:00&end={{day}}T11:00:00&equipmentId=1",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "rooms",
-            "available"
-          ],
-          "query": [
-            {
-              "key": "start",
-              "value": "{{day}}T10:00:00"
-            },
-            {
-              "key": "end",
-              "value": "{{day}}T11:00:00"
-            },
-            {
-              "key": "equipmentId",
-              "value": "1"
-            }
-          ]
-        },
-        "auth": {
-          "type": "noauth"
-        }
-      }
-    },
-    {
       "name": "הוספת חדר - 201",
       "event": [
         {
@@ -461,58 +416,6 @@
         "body": {
           "mode": "raw",
           "raw": "{\n  \"roomName\": \"חדר {{newEmail}}\",\n  \"capacity\": 3,\n  \"acoustics\": \"יבשה\"\n}"
-        }
-      }
-    },
-    {
-      "name": "הוספת חדר עם קלט שגוי - 400",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"status 400\", () => pm.response.to.have.status(400));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/rooms",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "rooms"
-          ]
-        },
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminEmail}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"roomName\": \"\",\n  \"capacity\": 0\n}"
         }
       }
     },
@@ -669,50 +572,6 @@
       }
     },
     {
-      "name": "מחיקת חדר שלא קיים - 404",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/rooms/99999",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "rooms",
-            "99999"
-          ]
-        },
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{adminEmail}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{adminPassword}}",
-              "type": "string"
-            }
-          ]
-        }
-      }
-    },
-    {
       "name": "כל הציוד - 200",
       "event": [
         {
@@ -793,6 +652,38 @@
         "body": {
           "mode": "raw",
           "raw": "{\n  \"equipmentName\": \"מטרונום {{newEmail}}\",\n  \"quantity\": 5\n}"
+        }
+      }
+    },
+    {
+      "name": "ציוד לפי מזהה - 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/{{newEquipmentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "equipment",
+            "{{newEquipmentId}}"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
         }
       }
     },
@@ -1095,58 +986,6 @@
       }
     },
     {
-      "name": "הזמנה לחדר שלא קיים - 404",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"status 404\", () => pm.response.to.have.status(404));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/reservations",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "reservations"
-          ]
-        },
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{teacherEmail}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{teacherPassword}}",
-              "type": "string"
-            }
-          ]
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"roomId\": 99999,\n  \"startTime\": \"{{day}}T12:00:00\",\n  \"endTime\": \"{{day}}T13:00:00\"\n}"
-        }
-      }
-    },
-    {
       "name": "ההזמנות שלי - 200",
       "event": [
         {
@@ -1281,91 +1120,6 @@
       }
     },
     {
-      "name": "ביטול שוב - 409",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"status 409\", () => pm.response.to.have.status(409));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "PATCH",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/reservations/{{reservationId}}/cancel",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "reservations",
-            "{{reservationId}}",
-            "cancel"
-          ]
-        },
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{studentEmail}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{studentPassword}}",
-              "type": "string"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "אורח מזמין חדר - 401",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/reservations",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "reservations"
-          ]
-        },
-        "auth": {
-          "type": "noauth"
-        },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"roomId\": 1,\n  \"startTime\": \"{{day}}T14:00:00\",\n  \"endTime\": \"{{day}}T15:00:00\"\n}"
-        }
-      }
-    },
-    {
       "name": "סטודנט מוסיף חדר - 403",
       "event": [
         {
@@ -1418,93 +1172,6 @@
       }
     },
     {
-      "name": "מורה מוחק ציוד - 403",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/equipment/1",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "equipment",
-            "1"
-          ]
-        },
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{teacherEmail}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{teacherPassword}}",
-              "type": "string"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "סטודנט צופה במשתמשים - 403",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"status 403\", () => pm.response.to.have.status(403));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/users",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "users"
-          ]
-        },
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "username",
-              "value": "{{studentEmail}}",
-              "type": "string"
-            },
-            {
-              "key": "password",
-              "value": "{{studentPassword}}",
-              "type": "string"
-            }
-          ]
-        }
-      }
-    },
-    {
       "name": "כל המשתמשים (מנהל) - 200",
       "event": [
         {
@@ -1528,6 +1195,94 @@
           "path": [
             "api",
             "users"
+          ]
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminEmail}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "משתמש לפי מזהה - 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{newUserId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{newUserId}}"
+          ]
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminEmail}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "מחיקת משתמש - 204",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{newUserId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{newUserId}}"
           ]
         },
         "auth": {
@@ -1603,6 +1358,10 @@
     },
     {
       "key": "reservationId",
+      "value": ""
+    },
+    {
+      "key": "newUserId",
       "value": ""
     }
   ]

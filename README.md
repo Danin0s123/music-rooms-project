@@ -4,31 +4,10 @@
 
 **חברי הקבוצה:** גאל פינטו, אור דנינו, טל לוי
 
-## דרישות מוקדמות
-JDK 21, MySQL 8, Node.js 20.
-
 ## הפעלה
 
-**1. בסיס הנתונים**
-```sql
-CREATE DATABASE project_db;
-```
-
-**2. צד השרת**
-
-מעתיקים את `server/src/main/resources/application-local.properties.example` לקובץ `application-local.properties` באותה תיקייה, וממלאים את הסיסמה של MySQL. אחר כך:
-```bash
-cd server
-./mvnw spring-boot:run
-```
 השרת עולה על `http://localhost:8080`, יוצר את הטבלאות ומכניס נתוני דוגמה.
 
-**3. צד הלקוח**
-```bash
-cd client
-npm install
-npm run dev
-```
 האתר נפתח על `http://localhost:5173`.
 
 ## משתמשי דוגמה

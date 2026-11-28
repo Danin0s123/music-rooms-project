@@ -1,3 +1,3 @@
-# להעתיק לקובץ application-local.properties ולמלא את הסיסמה של MySQL
+
 spring.datasource.username=root
-spring.datasource.password=
+spring.datasource.password="5bb8caba3987e06a45ca419abde5317c"

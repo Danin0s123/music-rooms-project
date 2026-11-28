@@ -29,7 +29,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/rooms/**", "/api/equipment/**", "/api/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/reservations").hasAnyRole("STUDENT", "TEACHER")
                         .anyRequest().authenticated())
-                // 401 בלי חלון ההתחברות של הדפדפן
+
                 .httpBasic(basic -> basic.authenticationEntryPoint(
                         (request, response, ex) -> response.sendError(401, "Unauthorized")));
         return http.build();
@@ -40,7 +40,7 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    // מאפשר לצד הלקוח (פורט 5173) לפנות לשרת
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();

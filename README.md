@@ -11,6 +11,7 @@
 כדי להריץ את האתר:
 
 cd client
+
 npm run dev
 
 האתר נפתח על `http://localhost:5173`.

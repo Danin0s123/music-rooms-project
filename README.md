@@ -28,4 +28,3 @@ npm run dev
 - [תרשים ישויות-קשרים](docs/erd.md)
 - [טבלת הרשאות](docs/permissions.md)
 - [טבלת עקיבות](docs/traceability.md)
-- [אוסף Postman](docs/MusicRooms.postman_collection.json)
